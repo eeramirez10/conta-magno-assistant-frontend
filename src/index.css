@@ -1,7 +1,175 @@
 @import "tailwindcss";
 
-/* html, body {
-    height: 100%;
-  margin: 0;
-  overflow: hidden;   
-} */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-canvas: var(--panel-canvas);
+  --color-surface: var(--panel-surface);
+  --color-surface-muted: var(--panel-surface-muted);
+  --color-surface-hover: var(--panel-surface-hover);
+  --color-edge: var(--panel-edge);
+  --color-edge-strong: var(--panel-edge-strong);
+  --color-ink: var(--panel-ink);
+  --color-ink-secondary: var(--panel-ink-secondary);
+  --color-ink-muted: var(--panel-ink-muted);
+  --color-emphasis: var(--panel-emphasis);
+  --color-on-emphasis: var(--panel-on-emphasis);
+  --color-focus: var(--panel-focus);
+  --color-info-surface: var(--panel-info-surface);
+  --color-info-ink: var(--panel-info-ink);
+  --color-success-surface: var(--panel-success-surface);
+  --color-success-edge: var(--panel-success-edge);
+  --color-success-ink: var(--panel-success-ink);
+  --color-danger-surface: var(--panel-danger-surface);
+  --color-danger-edge: var(--panel-danger-edge);
+  --color-danger-ink: var(--panel-danger-ink);
+  --color-warning-surface: var(--panel-warning-surface);
+  --color-warning-ink: var(--panel-warning-ink);
+
+  --color-chat-canvas: var(--chat-canvas);
+  --color-chat-surface: var(--chat-surface);
+  --color-chat-toolbar: var(--chat-toolbar);
+  --color-chat-input: var(--chat-input);
+  --color-chat-hover: var(--chat-hover);
+  --color-chat-highlight: var(--chat-highlight);
+  --color-chat-pill: var(--chat-pill);
+  --color-chat-edge: var(--chat-edge);
+  --color-chat-edge-strong: var(--chat-edge-strong);
+  --color-chat-input-edge: var(--chat-input-edge);
+  --color-chat-ink: var(--chat-ink);
+  --color-chat-secondary: var(--chat-secondary);
+  --color-chat-muted: var(--chat-muted);
+  --color-chat-accent: var(--chat-accent);
+  --color-chat-action: var(--chat-action);
+  --color-chat-action-hover: var(--chat-action-hover);
+  --color-chat-on-action: var(--chat-on-action);
+  --color-chat-incoming: var(--chat-incoming);
+  --color-chat-outgoing: var(--chat-outgoing);
+  --color-chat-outgoing-ink: var(--chat-outgoing-ink);
+  --color-chat-outgoing-time: var(--chat-outgoing-time);
+  --color-chat-menu: var(--chat-menu);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --panel-canvas: var(--color-slate-50);
+    --panel-surface: var(--color-white);
+    --panel-surface-muted: var(--color-slate-100);
+    --panel-surface-hover: var(--color-slate-200);
+    --panel-edge: var(--color-slate-200);
+    --panel-edge-strong: var(--color-slate-300);
+    --panel-ink: var(--color-slate-900);
+    --panel-ink-secondary: var(--color-slate-700);
+    --panel-ink-muted: var(--color-slate-600);
+    --panel-emphasis: var(--color-slate-900);
+    --panel-on-emphasis: var(--color-white);
+    --panel-focus: var(--color-blue-500);
+    --panel-info-surface: var(--color-blue-50);
+    --panel-info-ink: var(--color-blue-700);
+    --panel-success-surface: var(--color-emerald-50);
+    --panel-success-edge: var(--color-emerald-200);
+    --panel-success-ink: var(--color-emerald-800);
+    --panel-danger-surface: var(--color-rose-50);
+    --panel-danger-edge: var(--color-rose-200);
+    --panel-danger-ink: var(--color-rose-700);
+    --panel-warning-surface: var(--color-amber-50);
+    --panel-warning-ink: var(--color-amber-900);
+
+    --chat-canvas: var(--color-slate-100);
+    --chat-canvas-end: #edf7f5;
+    --chat-grid: rgb(15 23 42 / 0.035);
+    --chat-surface: var(--panel-surface);
+    --chat-toolbar: var(--panel-surface);
+    --chat-input: var(--panel-surface-muted);
+    --chat-hover: var(--panel-surface-hover);
+    --chat-highlight: var(--panel-surface-muted);
+    --chat-pill: var(--panel-surface-muted);
+    --chat-edge: var(--panel-edge);
+    --chat-edge-strong: var(--panel-edge-strong);
+    --chat-input-edge: var(--panel-edge);
+    --chat-ink: var(--panel-ink);
+    --chat-secondary: var(--panel-ink-secondary);
+    --chat-muted: var(--panel-ink-muted);
+    --chat-accent: #007568;
+    --chat-action: #007568;
+    --chat-action-hover: #006458;
+    --chat-on-action: var(--color-white);
+    --chat-incoming: var(--panel-surface);
+    --chat-outgoing: #d4f5e8;
+    --chat-outgoing-ink: #103b30;
+    --chat-outgoing-time: #365b51;
+    --chat-menu: var(--panel-surface);
+    --chat-scrollbar: var(--color-slate-300);
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --panel-canvas: var(--color-slate-900);
+    --panel-surface: var(--color-slate-800);
+    --panel-surface-muted: var(--color-slate-900);
+    --panel-surface-hover: var(--color-slate-700);
+    --panel-edge: var(--color-slate-700);
+    --panel-edge-strong: var(--color-slate-500);
+    --panel-ink: var(--color-slate-100);
+    --panel-ink-secondary: var(--color-slate-200);
+    --panel-ink-muted: var(--color-slate-400);
+    --panel-emphasis: var(--color-slate-200);
+    --panel-on-emphasis: var(--color-slate-900);
+    --panel-focus: var(--color-blue-400);
+    --panel-info-surface: color-mix(in oklab, var(--color-blue-500) 18%, transparent);
+    --panel-info-ink: var(--color-blue-300);
+    --panel-success-surface: color-mix(in oklab, var(--color-emerald-500) 14%, transparent);
+    --panel-success-edge: var(--color-emerald-800);
+    --panel-success-ink: var(--color-emerald-300);
+    --panel-danger-surface: color-mix(in oklab, var(--color-rose-500) 14%, transparent);
+    --panel-danger-edge: var(--color-rose-900);
+    --panel-danger-ink: var(--color-rose-300);
+    --panel-warning-surface: color-mix(in oklab, var(--color-amber-500) 16%, transparent);
+    --panel-warning-ink: var(--color-amber-200);
+
+    --chat-canvas: #0b141a;
+    --chat-canvas-end: #10232b;
+    --chat-grid: rgb(255 255 255 / 0.02);
+    --chat-surface: #111b21;
+    --chat-toolbar: #202c33;
+    --chat-input: var(--chat-toolbar);
+    --chat-hover: #2a3942;
+    --chat-highlight: #182229;
+    --chat-pill: rgb(255 255 255 / 0.05);
+    --chat-edge: rgb(255 255 255 / 0.08);
+    --chat-edge-strong: #34434a;
+    --chat-input-edge: transparent;
+    --chat-ink: #e9edef;
+    --chat-secondary: #cfd4d7;
+    --chat-muted: #9aabb5;
+    --chat-accent: #49d8bc;
+    --chat-action: #00a884;
+    --chat-action-hover: #06cf9c;
+    --chat-on-action: #071b17;
+    --chat-incoming: #233138;
+    --chat-outgoing: #008069;
+    --chat-outgoing-ink: var(--color-white);
+    --chat-outgoing-time: var(--color-white);
+    --chat-menu: var(--chat-toolbar);
+    --chat-scrollbar: var(--chat-hover);
+  }
+
+  html {
+    background-color: var(--panel-canvas);
+    color: var(--panel-ink);
+  }
+}
+
+@utility chat-wallpaper {
+  background-image:
+    linear-gradient(var(--chat-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--chat-grid) 1px, transparent 1px),
+    linear-gradient(135deg, var(--chat-canvas), var(--chat-canvas-end));
+  background-size: 22px 22px, 22px 22px, 100% 100%;
+}
+
+@utility chat-scrollbar {
+  scrollbar-color: var(--chat-scrollbar) transparent;
+  scrollbar-width: thin;
+}

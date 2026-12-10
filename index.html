@@ -1,7 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="es" class="dark">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      try {
+        if (localStorage.getItem('conta-magno:color-mode') === 'light') {
+          document.documentElement.classList.replace('dark', 'light')
+        }
+      } catch {
+        // The dark class is already set when storage is unavailable.
+      }
+    </script>
+    <link rel="stylesheet" href="/src/index.css" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>conta-magno-assistant-frontend</title>

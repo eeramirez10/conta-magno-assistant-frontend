@@ -49,16 +49,18 @@ export const Modal: React.FC<ModalProps> = ({
 
   if (!isOpen) return null
 
-  const contentClasses = isFullscreen ? 'h-full w-full' : 'relative w-full rounded-3xl bg-white'
+  const contentClasses = isFullscreen ? 'h-full w-full' : 'relative w-full rounded-3xl border border-edge bg-surface shadow-xl'
 
   return (
     <div className="fixed inset-0 z-99999 flex items-center justify-center overflow-y-auto px-4 py-6">
-      {!isFullscreen ? <div className="fixed inset-0 h-full w-full bg-gray-400/50 backdrop-blur-[16px]" onClick={onClose} /> : null}
+      {!isFullscreen ? <div className="fixed inset-0 h-full w-full bg-slate-950/50 backdrop-blur-[16px]" onClick={onClose} /> : null}
       <div ref={modalRef} className={`${contentClasses} ${className ?? ''}`} onClick={(event) => event.stopPropagation()}>
         {showCloseButton ? (
           <button
+            type="button"
+            aria-label="Cerrar"
             onClick={onClose}
-            className="absolute right-3 top-3 z-999 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-400 transition-colors hover:bg-gray-200 hover:text-gray-700 sm:right-6 sm:top-6"
+            className="absolute right-3 top-3 z-999 flex h-10 w-10 items-center justify-center rounded-full bg-surface-muted text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink sm:right-6 sm:top-6"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path

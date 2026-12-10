@@ -26,7 +26,7 @@ export const ShellContent = ({ children }: { children: ReactNode }) => {
   const { isExpanded, isHovered } = useSidebar()
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-canvas">
       <AppSidebar />
       <SidebarBackdrop />
       <AppHeader />

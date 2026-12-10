@@ -13,7 +13,7 @@ export function NavSection({ section }: NavSectionProps) {
   return (
     <section className="space-y-2">
       <div className={showText ? 'px-3' : 'flex justify-center'}>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
           {showText ? section.label : '...'}
         </p>
       </div>

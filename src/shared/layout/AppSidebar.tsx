@@ -18,7 +18,7 @@ export function AppSidebar() {
       }}
       onMouseLeave={() => setIsHovered(false)}
       className={cn(
-        'fixed left-0 top-0 z-50 flex h-screen flex-col border-r border-slate-200 bg-white px-5 text-slate-950 transition-all duration-300 ease-in-out',
+        'fixed left-0 top-0 z-50 flex h-screen flex-col border-r border-edge bg-surface px-5 text-ink transition-all duration-300 ease-in-out',
         showText ? 'w-[290px]' : 'w-[90px]',
         isMobileOpen ? 'translate-x-0' : '-translate-x-full',
         'lg:translate-x-0',
@@ -31,7 +31,7 @@ export function AppSidebar() {
           </span>
           {showText ? (
             <span>
-              <span className="block text-sm font-semibold leading-5 text-slate-950">Conta Magno</span>
+              <span className="block text-sm font-semibold leading-5 text-ink">Conta Magno</span>
             </span>
           ) : null}
         </Link>

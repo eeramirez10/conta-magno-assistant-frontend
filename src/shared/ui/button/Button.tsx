@@ -18,9 +18,9 @@ const sizeClasses = {
 }
 
 const variantClasses = {
-  primary: 'bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300',
-  outline: 'bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50',
-  danger: 'bg-error-600 text-white shadow-theme-xs hover:bg-error-700 disabled:bg-error-300',
+  primary: 'bg-blue-600 text-white shadow-xs hover:bg-blue-700',
+  outline: 'bg-surface text-ink-secondary ring-1 ring-inset ring-edge-strong hover:bg-surface-hover',
+  danger: 'bg-rose-700 text-white shadow-xs hover:bg-rose-800',
 }
 
 export default function Button({

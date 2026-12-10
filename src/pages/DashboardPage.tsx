@@ -19,15 +19,15 @@ export function DashboardPage() {
   return (
     <div className="space-y-6 overflow-auto">
       <section>
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Conta Magno</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Dashboard</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-ink-muted">Conta Magno</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">Dashboard</h1>
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-ink-secondary">
           Consulta el estado general de los leads y las solicitudes registradas por WhatsApp.
         </p>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <OverviewCard label="Solicitudes" value={String(data.length)} accent="bg-slate-900" />
+        <OverviewCard label="Solicitudes" value={String(data.length)} accent="bg-emphasis" />
         <OverviewCard label="Abiertas" value={String(openCount)} accent="bg-emerald-500" />
         <OverviewCard label="Completadas" value={String(completedCount)} accent="bg-cyan-500" />
         <OverviewCard label="Control humano" value={String(humanControlCount)} accent="bg-amber-400" />
@@ -35,8 +35,8 @@ export function DashboardPage() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-semibold text-slate-950">Inquiries</h2>
-          <p className="mt-1 text-sm text-slate-500">Solicitudes capturadas por el asistente.</p>
+          <h2 className="text-xl font-semibold text-ink">Inquiries</h2>
+          <p className="mt-1 text-sm text-ink-muted">Solicitudes capturadas por el asistente.</p>
         </div>
 
         <ConversationsTable

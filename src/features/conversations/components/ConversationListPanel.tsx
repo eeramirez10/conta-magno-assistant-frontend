@@ -2,7 +2,9 @@ import { useToast } from '../../../shared/notifications/toastContext'
 import { createPortal } from "react-dom"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Loader } from "../../../shared/components/Loader"
-import { MessageIcon } from "../../../shared/components/MessageIcon"
+import Badge from '../../../shared/ui/badge/Badge'
+import { InboxFilters } from './InboxFilters'
+import { inboxLabels, moderationLabels, type InboxMode, type ModerationStatus } from '../moderation'
 import { SearchIcon } from "../../../shared/components/SearchIcon"
 import { formatLabel } from "../../../shared/utils/formatLabel"
 import { formatShortDate } from "../../../shared/utils/formatShortDate"
@@ -48,7 +50,11 @@ export function ConversationListPanel({
   onOpen,
   onDeleteRequest,
   onBlockRequest,
-  isBlocked,
+  onApproveRequest,
+  inboxMode,
+  onInboxModeChange,
+  moderationByConversation,
+  actionLoading,
   onContextMenuStateChange,
   isFullscreen = false,
   onToggleFullscreen,
@@ -66,7 +72,11 @@ export function ConversationListPanel({
   onOpen: (conversationId: string) => void
   onDeleteRequest: (conversation: ConversationListItem) => void
   onBlockRequest: (conversation: ConversationListItem) => void
-  isBlocked: (conversation: ConversationListItem) => boolean
+  onApproveRequest: (conversation: ConversationListItem) => void
+  inboxMode: InboxMode
+  onInboxModeChange: (mode: InboxMode) => void
+  moderationByConversation: Map<string, ModerationStatus>
+  actionLoading: boolean
   onContextMenuStateChange: (isOpen: boolean) => void
   isFullscreen?: boolean
   onToggleFullscreen?: () => void
@@ -74,19 +84,19 @@ export function ConversationListPanel({
   const notify=useToast()
   useEffect(()=>{if(error)notify(error,`list:${error}`)},[error,notify])
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null)
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false)
+  useEffect(() => { onContextMenuStateChange(!!contextMenu || filterMenuOpen) }, [contextMenu, filterMenuOpen, onContextMenuStateChange])
   const menuRef = useRef<HTMLDivElement>(null)
   const rowButtonRef = useRef<HTMLButtonElement>(null)
   const contextMenuId = "conversation-context-menu"
 
   const closeContextMenu = (restoreFocus = true) => {
     setContextMenu(null)
-    onContextMenuStateChange(false)
     if (restoreFocus) window.requestAnimationFrame(() => rowButtonRef.current?.focus())
   }
 
   const openContextMenu = (conversation: ConversationListItem, x: number, y: number) => {
     setContextMenu({ conversation, x, y })
-    onContextMenuStateChange(true)
   }
 
   useLayoutEffect(() => {
@@ -124,28 +134,24 @@ export function ConversationListPanel({
       window.removeEventListener("scroll", closeOnScroll, true)
       window.removeEventListener("resize", closeOnScroll)
     }
-    // closeContextMenu intentionally uses the menu state from this effect's render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contextMenu])
 
   return (
     <section className={isFullscreen
-      ? 'fixed inset-0 z-[70] flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#111b21]'
-      : 'flex h-[calc(100dvh-130px)] min-h-[620px] w-full flex-col overflow-hidden rounded-[28px] border border-[#1f2c33] bg-[#111b21] shadow-[0_28px_70px_rgba(3,7,18,0.28)] lg:h-195 lg:min-w-75 lg:max-w-sm'}>
-      <div className="border-b border-white/5 bg-[#202c33] px-5 py-4">
+      ? 'fixed inset-0 z-[70] flex h-[100dvh] w-screen flex-col overflow-hidden bg-chat-surface'
+      : 'flex h-[calc(100dvh-130px)] min-h-[620px] w-full flex-col overflow-hidden rounded-[28px] border border-chat-edge bg-chat-surface shadow-md dark:shadow-[0_28px_70px_rgba(3,7,18,0.28)] lg:h-195 lg:min-w-75 lg:max-w-sm'}>
+      <div className="border-b border-chat-edge bg-chat-toolbar px-4 py-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-[#8696a0]">Inbox</p>
-            <h2 tabIndex={-1} data-conversation-list-heading className="mt-1 text-lg font-semibold text-[#e9edef] outline-none">Conversaciones</h2>
+            <p className="text-xs uppercase tracking-[0.2em] text-chat-muted">Inbox</p>
+            <h2 tabIndex={-1} data-conversation-list-heading className="mt-1 text-base font-semibold text-chat-ink outline-none sm:text-lg">Conversaciones</h2>
           </div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#111b21] text-[#02a698]">
-              <MessageIcon />
-            </span>
+            <InboxFilters mode={inboxMode} status={status} statuses={statuses} onModeChange={onInboxModeChange} onStatusChange={onStatusChange} onClear={onClear} onMenuStateChange={setFilterMenuOpen} />
             <button
               type="button"
               onClick={onToggleFullscreen}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#111b21] text-[#cfd4d7] transition hover:bg-[#2a3942] hover:text-white"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-chat-surface text-chat-secondary transition hover:bg-chat-hover hover:text-chat-ink"
               aria-label={isFullscreen ? 'Reducir inbox' : 'Agrandar inbox'}
               title={isFullscreen ? 'Reducir inbox' : 'Agrandar inbox'}
             >
@@ -155,44 +161,28 @@ export function ConversationListPanel({
         </div>
       </div>
 
-      <div className="border-b border-white/5 px-4 py-4">
+      <div className="border-b border-chat-edge px-4 py-4">
         <label className="relative block">
-          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8696a0]">
+          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-chat-muted">
             <SearchIcon />
           </span>
           <input
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Buscar por nombre, teléfono o etapa"
-            className="h-11 w-full rounded-full border border-transparent bg-[#202c33] pl-11 pr-4 text-sm text-[#e9edef] outline-none transition placeholder:text-[#8696a0] focus:border-[#02a698]"
+            className="h-11 w-full rounded-full border border-chat-input-edge bg-chat-input pl-11 pr-4 text-sm text-chat-ink outline-none transition placeholder:text-chat-muted focus:border-chat-accent"
             type="search"
           />
         </label>
 
-        <div className="mt-3 flex gap-2">
-          <select
-            value={status ?? ''}
-            onChange={(event) => onStatusChange(event.target.value)}
-            className="h-10 flex-1 rounded-full border border-transparent bg-[#202c33] px-4 text-sm text-[#e9edef] outline-none transition focus:border-[#02a698]"
-          >
-            <option value="">Todos los estados</option>
-            {statuses.map((option) => (
-              <option key={option} value={option}>
-                {formatLabel(option)}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={onClear}
-            className="rounded-full border border-white/10 px-4 text-sm font-medium text-[#e9edef] transition hover:border-[#02a698] hover:text-[#02a698]"
-          >
-            Limpiar
-          </button>
+        <div className="mt-3 flex items-center justify-between text-xs text-chat-muted">
+          <span>{inboxLabels[inboxMode]} · {rows.length}{status ? ` · ${formatLabel(status)}` : ''}</span>
+          {inboxMode !== 'ALL' || status || search ? <button type="button" onClick={onClear} className="rounded px-2 py-1 text-chat-accent hover:bg-chat-pill">Limpiar filtros</button> : null}
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:#2a3942_transparent] [scrollbar-width:thin] pb-20">
+      <div className="min-h-0 flex-1 overflow-y-auto chat-scrollbar pb-20">
+        {error ? <p role="alert" className="p-6 text-sm text-danger-ink">No se pudo actualizar el inbox. {error}</p> : null}
         {loading ? (
           <div className="grid min-h-[420px] place-items-center">
             <Loader />
@@ -202,17 +192,20 @@ export function ConversationListPanel({
 
 
         {!loading && !error && rows.length === 0 ? (
-          <div className="p-6 text-sm text-[#8696a0]">No hay conversaciones que coincidan con el filtro actual.</div>
+          <div className="p-6 text-sm text-chat-muted">No hay conversaciones que coincidan con el filtro actual.</div>
         ) : null}
 
         {!loading && !error
           ? rows.map((conversation) => {
               const isActive = conversation.id === activeConversationId
+              const moderation = moderationByConversation.get(conversation.id) ?? 'PROSPECT'
+              const rowBackground = moderation === 'BLOCKED' ? 'bg-rose-500/15 hover:bg-rose-500/20' : moderation === 'REVIEW' ? 'bg-amber-500/15 hover:bg-amber-500/20' : 'hover:bg-chat-highlight'
 
               return (
                 <div
                   key={conversation.id}
-                  className={`group flex items-stretch border-b border-white/5 pr-2 transition ${isActive ? 'bg-[#202c33]' : 'hover:bg-[#182229]'}`}
+                  data-moderation={moderation}
+                  className={`group flex items-stretch border-b border-chat-edge pr-2 transition ${rowBackground} ${isActive ? 'ring-1 ring-inset ring-chat-accent' : ''}`}
                   onContextMenu={(event) => {
                     event.preventDefault()
                     rowButtonRef.current = event.currentTarget.querySelector("[data-conversation-row]")
@@ -241,20 +234,22 @@ export function ConversationListPanel({
                     aria-haspopup="menu"
                     aria-expanded={contextMenu?.conversation.id === conversation.id}
                     aria-controls={contextMenuId}
+                    aria-current={isActive ? 'true' : undefined}
                     className="flex min-w-0 flex-1 items-start gap-3 py-4 pl-4 pr-2 text-left"
                   >
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#2a3942] text-sm font-semibold text-[#e9edef]">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-chat-hover text-sm font-semibold text-chat-ink">
                       {conversation.displayName.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
-                        <p className="truncate text-sm font-semibold text-[#e9edef]">{conversation.displayName}</p>
-                        <span className="shrink-0 text-[11px] text-[#8696a0]">{formatShortDate(conversation.updatedAt)}</span>
+                        <p className="truncate text-sm font-semibold text-chat-ink">{conversation.displayName}</p>
+                        <span className="shrink-0 text-[11px] text-chat-muted">{formatShortDate(conversation.updatedAt)}</span>
                       </div>
-                      <p className="mt-1 truncate text-xs text-[#8696a0]">{conversation.contactWaId || formatLabel(conversation.provider)}</p>
+                      <p className="mt-1 truncate text-xs text-chat-muted">{conversation.contactWaId || formatLabel(conversation.provider)}</p>
                       <div className="mt-2 flex flex-wrap gap-2 text-[11px]">
-                        <span className="rounded-full bg-white/5 px-2 py-1 text-[#02a698]">{formatLabel(conversation.stage)}</span>
-                        <span className="rounded-full bg-white/5 px-2 py-1 text-[#cfd4d7]">{formatLabel(conversation.status)}</span>
+                        <Badge size="sm" color={moderation === 'BLOCKED' ? 'error' : moderation === 'REVIEW' ? 'warning' : 'light'}>{moderationLabels[moderation]}</Badge>
+                        <span className="rounded-full bg-chat-pill px-2 py-1 text-chat-accent">{formatLabel(conversation.stage)}</span>
+                        <span className="rounded-full bg-chat-pill px-2 py-1 text-chat-secondary">{formatLabel(conversation.status)}</span>
                       </div>
                     </div>
                   </button>
@@ -269,7 +264,7 @@ export function ConversationListPanel({
                       if (contextMenu?.conversation.id === conversation.id) closeContextMenu(false)
                       else openContextMenu(conversation, event.currentTarget.getBoundingClientRect().right, event.currentTarget.getBoundingClientRect().bottom)
                     }}
-                    className="my-auto inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#cfd4d7] transition hover:bg-[#2a3942] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#02a698]"
+                    className="my-auto inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-chat-secondary transition hover:bg-chat-hover hover:text-chat-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-chat-accent"
                   >
                     <MoreIcon />
                   </button>
@@ -284,7 +279,7 @@ export function ConversationListPanel({
           id={contextMenuId}
           role="menu"
           aria-label={`Opciones para ${contextMenu.conversation.displayName}`}
-          className="fixed z-[99990] min-w-60 rounded-xl border border-[#34434a] bg-[#202c33] p-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.48)]"
+          className="fixed z-[99990] min-w-60 rounded-xl border border-chat-edge-strong bg-chat-menu p-1.5 shadow-xl dark:shadow-[0_14px_36px_rgba(0,0,0,0.48)]"
           style={{ left: contextMenu.x, top: contextMenu.y }}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
@@ -297,11 +292,12 @@ export function ConversationListPanel({
             }
           }}
         >
-          <button type="button" role="menuitem" className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-[#cfd4d7] hover:bg-white/10" onClick={()=>{const selected=contextMenu.conversation;closeContextMenu(false);onBlockRequest(selected)}}>{isBlocked(contextMenu.conversation)?'Desbloquear número':'Bloquear número'}</button>
+          {moderationByConversation.get(contextMenu.conversation.id) === 'REVIEW' && <button type="button" role="menuitem" disabled={actionLoading} className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-chat-secondary hover:bg-chat-hover disabled:opacity-50" onClick={() => {const selected=contextMenu.conversation; closeContextMenu(false); onApproveRequest(selected)}}>Autorizar como prospecto</button>}
+          <button type="button" role="menuitem" disabled={actionLoading} className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-chat-secondary hover:bg-chat-hover disabled:opacity-50" onClick={()=>{const selected=contextMenu.conversation;closeContextMenu(false);onBlockRequest(selected)}}>{moderationByConversation.get(contextMenu.conversation.id) === 'BLOCKED'?'Desbloquear IA':'Bloquear IA'}</button>
           <button
             type="button"
             role="menuitem"
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-rose-300 transition hover:bg-rose-500/10 hover:text-rose-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-400"
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-danger-ink transition hover:bg-rose-500/10 hover:text-danger-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-danger-ink"
             onClick={() => {
               const selected = contextMenu.conversation
               closeContextMenu(false)

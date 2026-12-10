@@ -33,33 +33,33 @@ export function ConversationsTable({
   onRowClick,
 }: Props) {
   return (
-    <div className="relative overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.08)]">
+    <div className="relative overflow-hidden rounded-[24px] border border-edge bg-surface shadow-[0_18px_50px_rgba(15,23,42,0.08)]">
       <div className="max-w-full max-h-120  overflow-auto">
         <Table>
-          <TableHeader className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50">
+          <TableHeader className="sticky top-0 z-10 border-b border-edge bg-surface-muted">
             <TableRow>
-              <TableCell isHeader className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+              <TableCell isHeader className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
                 Contacto
               </TableCell>
-              <TableCell isHeader className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+              <TableCell isHeader className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
                 Teléfono
               </TableCell>
-              <TableCell isHeader className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+              <TableCell isHeader className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
                 Proveedor
               </TableCell>
-              <TableCell isHeader className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+              <TableCell isHeader className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
                 Estado
               </TableCell>
-              <TableCell isHeader className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+              <TableCell isHeader className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
                 Etapa
               </TableCell>
-              <TableCell isHeader className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+              <TableCell isHeader className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
                 Última actividad
               </TableCell>
             </TableRow>
           </TableHeader>
 
-          <TableBody className="divide-y divide-slate-200 ">
+          <TableBody className="divide-y divide-edge ">
             {rows.map((row) => {
               const isActive = row.id === activeConversationId
 
@@ -67,30 +67,30 @@ export function ConversationsTable({
                 <TableRow
                   key={row.id}
                   onClick={() => onRowClick(row.id)}
-                  className={isActive ? 'cursor-pointer bg-[#f0fffb]' : 'cursor-pointer transition hover:bg-slate-50'}
+                  className={isActive ? 'cursor-pointer bg-success-surface' : 'cursor-pointer transition hover:bg-surface-muted'}
                 >
                   <TableCell className="px-5 py-4 text-left">
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">{row.displayName}</p>
-                      <p className="text-xs text-slate-500">{row.contactName || 'Lead capturado por WhatsApp'}</p>
+                      <p className="text-sm font-semibold text-ink">{row.displayName}</p>
+                      <p className="text-xs text-ink-muted">{row.contactName || 'Lead capturado por WhatsApp'}</p>
                     </div>
                   </TableCell>
-                  <TableCell className="px-5 py-4 text-sm text-slate-600">{row.contactPhone || '-'}</TableCell>
-                  <TableCell className="px-5 py-4 text-sm text-slate-600">{formatLabel(row.provider)}</TableCell>
-                  <TableCell className="px-5 py-4 text-sm text-slate-600">
+                  <TableCell className="px-5 py-4 text-sm text-ink-secondary">{row.contactPhone || '-'}</TableCell>
+                  <TableCell className="px-5 py-4 text-sm text-ink-secondary">{formatLabel(row.provider)}</TableCell>
+                  <TableCell className="px-5 py-4 text-sm text-ink-secondary">
                     <Badge size="sm" color={resolveStatusColor(row.status)}>
                       {formatLabel(row.status)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="px-5 py-4 text-sm text-slate-600">{formatLabel(row.stage)}</TableCell>
-                  <TableCell className="px-5 py-4 text-sm text-slate-600">{formatDateTime(row.updatedAt)}</TableCell>
+                  <TableCell className="px-5 py-4 text-sm text-ink-secondary">{formatLabel(row.stage)}</TableCell>
+                  <TableCell className="px-5 py-4 text-sm text-ink-secondary">{formatDateTime(row.updatedAt)}</TableCell>
                 </TableRow>
               )
             })}
 
             {!loading && !error && rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="px-5 py-10 text-center text-sm text-slate-500">
+                <TableCell colSpan={6} className="px-5 py-10 text-center text-sm text-ink-muted">
                   No hay conversaciones para mostrar.
                 </TableCell>
               </TableRow>
@@ -98,7 +98,7 @@ export function ConversationsTable({
 
             {!loading && error ? (
               <TableRow>
-                <TableCell colSpan={6} className="px-5 py-10 text-center text-sm text-rose-600">
+                <TableCell colSpan={6} className="px-5 py-10 text-center text-sm text-danger-ink">
                   {error}
                 </TableCell>
               </TableRow>
@@ -108,7 +108,7 @@ export function ConversationsTable({
       </div>
 
       {loading ? (
-        <div className="absolute inset-0 grid place-items-center bg-white/80 backdrop-blur-sm">
+        <div className="absolute inset-0 grid place-items-center bg-surface/80 backdrop-blur-sm">
           <Loader />
         </div>
       ) : null}

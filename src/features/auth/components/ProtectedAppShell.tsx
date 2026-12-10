@@ -9,7 +9,7 @@ export function ProtectedAppShell() {
 
   if (status === 'checking') {
     return (
-      <main className="grid min-h-screen place-items-center bg-slate-50 text-sm text-slate-500">
+      <main className="grid min-h-screen place-items-center bg-canvas text-sm text-ink-muted">
         Validando sesión...
       </main>
     )
