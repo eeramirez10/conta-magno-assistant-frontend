@@ -237,8 +237,8 @@ export function ConversationInbox({ variant = 'dashboard' }: ConversationInboxPr
 
       {deleteNotice ? <p role="status" className="fixed bottom-5 left-1/2 z-[99999] -translate-x-1/2 rounded-xl border border-success-edge bg-success-surface px-5 py-3 text-sm font-medium text-success-ink shadow-xl">{deleteNotice}</p> : null}
 
-      <section className="flex">
-        <div className={isChatFullscreen ? 'hidden' : showMobileChat ? 'hidden lg:block' : 'block w-full lg:block lg:w-auto'}>
+      <section className="flex min-w-0">
+        <div className={isChatFullscreen ? 'hidden' : showMobileChat ? 'hidden lg:block lg:shrink-0' : 'block w-full lg:block lg:w-auto lg:shrink-0'}>
           <ConversationListPanel
             rows={filteredConversations}
             activeConversationId={activeConversationId}
@@ -267,7 +267,7 @@ export function ConversationInbox({ variant = 'dashboard' }: ConversationInboxPr
           />
         </div>
 
-        <div className={isInboxFullscreen ? 'hidden' : isChatFullscreen || showMobileChat ? 'block w-full lg:block' : 'hidden w-full lg:block'}>
+        <div className={isInboxFullscreen ? 'hidden' : isChatFullscreen || showMobileChat ? 'block min-w-0 flex-1' : 'hidden min-w-0 flex-1 lg:block'}>
           <ConversationChatPanel
             conversation={conversation}
             loading={detailLoading}

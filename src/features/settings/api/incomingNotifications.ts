@@ -1,12 +1,16 @@
 import { httpGet, httpPatchJson, httpPostJson } from '../../../shared/api/httpClient'
 
+export type NotificationType = 'newProspect' | 'firstMessage'
+
+export type NotificationRecipient = Record<NotificationType, boolean> & { phone: string }
+
 export type IncomingNotificationSettings = {
-  recipients: string[]
+  recipients: NotificationRecipient[]
 }
 
 export type IncomingNotificationSettingsResponse = {
   data: IncomingNotificationSettings
-  metaConfigured: boolean
+  templatesAvailable: Record<NotificationType, boolean>
 }
 
 export type NotificationTestResult = {
@@ -25,6 +29,6 @@ export function saveIncomingNotificationSettings(settings: IncomingNotificationS
   return httpPatchJson<IncomingNotificationSettingsResponse, IncomingNotificationSettings>(endpoint, settings)
 }
 
-export function testIncomingNotificationSettings() {
-  return httpPostJson<{ results: NotificationTestResult[] }, Record<string, never>>(`${endpoint}/test`, {})
+export function testIncomingNotificationSettings(type: NotificationType) {
+  return httpPostJson<{ results: NotificationTestResult[] }, { type: NotificationType }>(`${endpoint}/test`, { type })
 }

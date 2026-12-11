@@ -114,11 +114,11 @@ export function ConversationChatPanel({
 
   return (
     <section className={isFullscreen
-      ? 'fixed inset-0 z-[70] flex h-[100dvh] w-screen flex-col overflow-hidden bg-chat-canvas'
-      : 'flex h-[calc(100dvh-130px)] min-h-155 w-full flex-col overflow-hidden rounded-[28px] border border-chat-edge bg-chat-canvas shadow-md dark:shadow-[0_28px_70px_rgba(3,7,18,0.3)] lg:h-195'}>
+      ? '@container fixed inset-0 z-[70] flex h-[100dvh] min-w-0 flex-col overflow-hidden bg-chat-canvas'
+      : '@container flex h-[calc(100dvh-130px)] min-h-155 w-full min-w-0 flex-col overflow-hidden rounded-[28px] border border-chat-edge bg-chat-canvas shadow-md dark:shadow-[0_28px_70px_rgba(3,7,18,0.3)] lg:h-195'}>
       {conversation ? (
-        <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-chat-edge bg-chat-toolbar px-4 py-3 sm:flex-nowrap sm:px-6 sm:py-4">
-          <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto sm:gap-4">
+        <div className="relative flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-chat-edge bg-chat-toolbar px-3 py-3 @xl:px-6 @xl:py-4">
+          <div className="flex min-w-0 flex-[1_1_12rem] items-center gap-2 @xl:gap-4">
             {showBackButton ? (
               <button
                 type="button"
@@ -140,9 +140,9 @@ export function ConversationChatPanel({
             </div>
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
             <ConversationMenu key={conversation.id} id={conversation.id} capabilities={capabilities.data} refresh={capabilities.refresh} setError={capabilities.setError} onPolicyChanged={onPolicyChanged} />
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="hidden items-center gap-2 @2xl:flex">
               <span className="rounded-full bg-chat-pill px-3 py-1 text-xs text-chat-accent">{hasHumanControl ? `Atiende operador · ${Math.floor(Math.max(0,Math.ceil((Date.parse(capabilities.data!.control!.expiresAt)-capabilities.now)/1000))/60)}:${String(Math.max(0,Math.ceil((Date.parse(capabilities.data!.control!.expiresAt)-capabilities.now)/1000))%60).padStart(2,"0")}` : formatLabel(conversation.stage)}</span>
               <span className="rounded-full bg-chat-pill px-3 py-1 text-xs text-chat-secondary">{formatLabel(conversation.status)}</span>
             </div>
@@ -163,7 +163,7 @@ export function ConversationChatPanel({
             <button
               type="button"
               onClick={onToggleFullscreen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-chat-surface text-chat-secondary transition hover:bg-chat-hover hover:text-chat-ink"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-chat-surface text-chat-secondary transition hover:bg-chat-hover hover:text-chat-ink"
               aria-label={isFullscreen ? 'Reducir chat' : 'Agrandar chat'}
               title={isFullscreen ? 'Reducir chat' : 'Agrandar chat'}
             >
@@ -177,7 +177,7 @@ export function ConversationChatPanel({
         </div>
       )}
 
-      <div ref={messagesContainerRef} onScroll={handleScroll} className="flex-1 overflow-y-auto chat-scrollbar chat-wallpaper px-5 py-6">
+      <div ref={messagesContainerRef} onScroll={handleScroll} className="min-h-0 min-w-0 flex-1 overflow-y-auto chat-scrollbar chat-wallpaper px-3 py-6 @xl:px-5">
         {loading ? (
           <div className="grid h-full min-h-[420px] place-items-center">
             <Loader />
@@ -230,9 +230,9 @@ export function ConversationChatPanel({
         ) : null}
       </div>
 
-      <div className="border-t border-chat-edge bg-chat-toolbar px-2 py-3 sm:px-5 sm:py-4">
+      <div className="shrink-0 border-t border-chat-edge bg-chat-toolbar px-2 py-3 @xl:px-5 @xl:py-4">
         <form className="rounded-[24px] bg-chat-surface p-2 sm:p-4" onSubmit={handleSubmit}>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="relative flex items-center gap-2 sm:gap-3">
             {conversation && <AttachmentPicker key={conversation.id} caption={messageText} onFilesSent={()=>setMessageText("")} disabled={!hasHumanControl || actionLoading || conversation.provider!=="META"} id={conversation.id} capabilities={capabilities.data} refresh={capabilities.refresh} setError={capabilities.setError} />}
             <div className="min-w-0 flex-1">
               <input
