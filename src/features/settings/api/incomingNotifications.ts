@@ -1,6 +1,6 @@
 import { httpGet, httpPatchJson, httpPostJson } from '../../../shared/api/httpClient'
 
-export type NotificationType = 'newProspect' | 'firstMessage'
+export type NotificationType = 'newProspect' | 'firstMessage' | 'accountantRequest'
 
 export type NotificationRecipient = Record<NotificationType, boolean> & { phone: string }
 

@@ -10,10 +10,11 @@ import {
 } from '../features/settings/api/incomingNotifications'
 import Button from '../shared/ui/button/Button'
 
-const notificationTypes = ['newProspect', 'firstMessage'] as const
+const notificationTypes = ['newProspect', 'firstMessage', 'accountantRequest'] as const
 const labels: Record<NotificationType, string> = {
   newProspect: 'Nuevo prospecto',
   firstMessage: 'Primer mensaje',
+  accountantRequest: 'Solicitar un contador',
 }
 const recipientLimit = 10
 
@@ -66,7 +67,7 @@ export function SettingsPage() {
       setError('Este número ya está en la lista')
       return
     }
-    setRecipients([...recipients, { phone: digits, newProspect: false, firstMessage: true }])
+    setRecipients([...recipients, { phone: digits, newProspect: false, firstMessage: true, accountantRequest: true }])
     setPhone('')
   }
 
@@ -107,6 +108,7 @@ export function SettingsPage() {
       <p className="mt-4 max-w-2xl text-sm leading-6 text-ink-secondary">
         Activa <strong>Nuevo prospecto</strong> para avisar cuando se complete la calificación.
         Activa <strong>Primer mensaje</strong> para avisar al inicio de cada ciclo de un contacto.
+        Activa <strong>Solicitar un contador</strong> para avisar cuando el cliente pida o acepte atención humana.
       </p>
       {loading && <p role="status" className="mt-6 text-sm text-ink-muted">Cargando números…</p>}
       {error && <p role="alert" className="mt-6 rounded-xl bg-danger-surface p-4 text-sm text-danger-ink">{error}</p>}
@@ -132,7 +134,7 @@ export function SettingsPage() {
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
                   {notificationTypes.map(type => (
                     <label key={type} className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink-secondary">
-                      <input type="checkbox" role="switch" checked={recipient[type]} disabled={busy}
+                      <input type="checkbox" role="switch" checked={recipient[type] ?? (type === 'accountantRequest')} disabled={busy}
                         aria-label={`${labels[type]} para +${recipient.phone}`}
                         onChange={event => {
                           const checked = event.target.checked
